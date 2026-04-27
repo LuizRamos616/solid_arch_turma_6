@@ -17,4 +17,4 @@ const createUserToken = async (user,req, res) => {
     
 
 
-module.exports = createUserToken
+module.exports = createUserToken;

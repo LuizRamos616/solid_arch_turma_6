@@ -1,5 +1,6 @@
 const User = require('../models/User')
 const bcrypt = require('bcrypt')
+const UserRouter = require('../routers/UserRouter')
 const createUserToken = require('../helpers/create-user-token')
 
 module.exports = class UserController {
@@ -53,5 +54,33 @@ module.exports = class UserController {
         res.status(503).json({message:error})
       }
     }
-}
 
+    static async login(req, res){
+      const {email, password } = req.body
+      if(!email){
+        res.status(422).json({message:'Email é obrigatório'})
+        return
+      }
+      if(password !== confirmpassword){
+        res.status(422).json({message:'As senhas não batem'})
+        return
+      }
+        const userExist = await User.findOne({email:email})
+        if (!userExist) {
+          res.status(401).json({
+            message:'Não autorizado, sem registro'
+          })
+          return
+        }
+      
+        const checkPassword = await bcrypt.compare(password ,userExist.password)
+
+        if (!checkPassword) {
+          res.status(401).json({
+            message: 'Não autorizado, sem registro'
+          })
+          return
+        }
+     await createUserToken(userExist, req, res)
+  }
+}
